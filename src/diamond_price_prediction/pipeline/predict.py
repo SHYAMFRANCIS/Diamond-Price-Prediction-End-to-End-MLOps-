@@ -1,7 +1,8 @@
 """Predict seam: raw feature dict -> price in dollars.
 
-Ticket 05/06 will load the persisted preprocessor + registered model here;
-the tracer bullet trains in memory and injects the model.
+Consumes the persisted preprocessor (ticket 04) and the trained model exactly
+as the training stage did, so training/serving skew is impossible by
+construction; the log1p target is inverted here with expm1.
 """
 
 from typing import Any
@@ -10,15 +11,16 @@ import numpy as np
 import pandas as pd
 
 from diamond_price_prediction.pipeline.transform import (
-    CATEGORICAL_GRADES,
-    NUMERIC_FEATURES,
+    FEATURE_COLUMNS,
+    apply_preprocessor,
     encode_grades,
 )
 
 
-def predict_price(model: Any, features: dict[str, Any]) -> float:
+def predict_price(model: Any, preprocessor: Any, features: dict[str, Any]) -> float:
     """Predict a diamond's price in dollars from raw feature values."""
-    row = pd.DataFrame([features])[NUMERIC_FEATURES + list(CATEGORICAL_GRADES)]
+    row = pd.DataFrame([features])[FEATURE_COLUMNS]
     encoded = encode_grades(row)
-    log_price = float(model.predict(encoded)[0])
+    matrix = apply_preprocessor(preprocessor, encoded)
+    log_price = float(model.predict(matrix)[0])
     return float(np.expm1(log_price))

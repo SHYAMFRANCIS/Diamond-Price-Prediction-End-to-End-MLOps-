@@ -1,4 +1,8 @@
-"""Train seam: transformed data -> trained model + metrics dict."""
+"""Train seam: preprocessed splits -> trained model + metrics dict.
+
+Split arguments come from the transform stage (ticket 04), which fits the
+shared preprocessor on train rows only and hands back the shuffled 80/20 split.
+"""
 
 from dataclasses import dataclass
 
@@ -14,19 +18,18 @@ class TrainResult:
 
 
 def train_model(
-    features: pd.DataFrame,
-    target: np.ndarray,
+    x_train: np.ndarray | pd.DataFrame,
+    y_train: np.ndarray,
+    x_holdout: np.ndarray | pd.DataFrame,
+    y_holdout: np.ndarray,
+    *,
     random_state: int = 42,
 ) -> TrainResult:
-    """Fit a regressor on transformed data; report holdout metrics (log units).
+    """Fit a regressor on the training split; report holdout metrics.
 
-    Tracer-bullet scope (ticket 05 adds cross-validation, MLflow, model
-    comparison): single model, single 80/20 split, R^2 + RMSE on the holdout.
+    Tracer-bullet scope (ticket 05 adds candidate comparison, 5-fold CV and
+    MLflow tracking): single model, R^2 + RMSE on the untouched holdout.
     """
-    split = int(len(features) * 0.8)
-    x_train, x_holdout = features.iloc[:split], features.iloc[split:]
-    y_train, y_holdout = target[:split], target[split:]
-
     model = RandomForestRegressor(n_estimators=50, random_state=random_state, n_jobs=-1)
     model.fit(x_train, y_train)
 

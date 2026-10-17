@@ -7,7 +7,12 @@ import pandas as pd
 
 from diamond_price_prediction.pipeline.predict import predict_price
 from diamond_price_prediction.pipeline.train import train_model
-from diamond_price_prediction.pipeline.transform import build_feature_matrix
+from diamond_price_prediction.pipeline.transform import (
+    apply_preprocessor,
+    build_feature_matrix,
+    fit_preprocessor,
+    split_data,
+)
 
 
 def main() -> None:
@@ -15,13 +20,20 @@ def main() -> None:
     sample = frame.sample(n=2_000, random_state=42)
 
     features, target = build_feature_matrix(sample)
-    result = train_model(features, target)
+    split = split_data(features, target)
+    preprocessor = fit_preprocessor(split.x_train)
+    result = train_model(
+        apply_preprocessor(preprocessor, split.x_train),
+        split.y_train,
+        apply_preprocessor(preprocessor, split.x_holdout),
+        split.y_holdout,
+    )
     print(f"holdout R^2: {result.metrics['holdout_r2']:.4f}")
     print(f"holdout RMSE (log units): {result.metrics['holdout_rmse']:.4f}")
 
     row = sample.iloc[0]
     raw_features = row.drop("price").to_dict()
-    predicted = predict_price(result.model, raw_features)
+    predicted = predict_price(result.model, preprocessor, raw_features)
     print(f"predicted: ${predicted:,.2f} | actual: ${row['price']:,.2f}")
 
 

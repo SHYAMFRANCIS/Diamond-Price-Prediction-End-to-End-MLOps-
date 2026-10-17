@@ -3,22 +3,31 @@ import pandas as pd
 import pytest
 
 from diamond_price_prediction.pipeline.train import train_model
-from diamond_price_prediction.pipeline.transform import build_feature_matrix
+from diamond_price_prediction.pipeline.transform import (
+    apply_preprocessor,
+    build_feature_matrix,
+    fit_preprocessor,
+    split_data,
+)
 
 
-def frame() -> pd.DataFrame:
-    # The CSV is price-sorted; a head() slice is the cheapest prefix and puts
-    # the holdout out-of-distribution (r2 goes deeply negative). Sample.
-    return pd.read_csv("data/raw/diamonds.csv").sample(n=200, random_state=42)
-
-
-def sample_data() -> tuple[pd.DataFrame, np.ndarray]:
-    return build_feature_matrix(frame())
+def sample_splits() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    # The CSV is price-sorted; sample() + the shuffled split keep the holdout
+    # in-distribution so R^2 stays meaningful.
+    frame = pd.read_csv("data/raw/diamonds.csv").sample(n=400, random_state=42)
+    features, target = build_feature_matrix(frame)
+    split = split_data(features, target)
+    preprocessor = fit_preprocessor(split.x_train)
+    return (
+        apply_preprocessor(preprocessor, split.x_train),
+        split.y_train,
+        apply_preprocessor(preprocessor, split.x_holdout),
+        split.y_holdout,
+    )
 
 
 def test_smoke_train_returns_model_and_metrics() -> None:
-    features, target = sample_data()
-    result = train_model(features, target)
+    result = train_model(*sample_splits())
 
     assert set(result.metrics) == {"holdout_r2", "holdout_rmse"}
     assert -1.0 <= result.metrics["holdout_r2"] <= 1.0
@@ -27,9 +36,9 @@ def test_smoke_train_returns_model_and_metrics() -> None:
 
 
 def test_training_is_deterministic_for_fixed_seed() -> None:
-    features, target = sample_data()
-    first = train_model(features, target)
-    second = train_model(features, target)
+    splits = sample_splits()
+    first = train_model(*splits)
+    second = train_model(*splits)
     # Parallel RF (n_jobs=-1) has float-summation-order noise; determinism
     # holds up to floating-point tolerance, not bitwise.
     assert first.metrics["holdout_r2"] == pytest.approx(second.metrics["holdout_r2"])
