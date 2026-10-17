@@ -1,0 +1,26 @@
+# Tunable pipeline knobs — read by the transform/train stages and declared as
+# `params:` deps in dvc.yaml, so editing a value re-runs exactly the stages
+# that consume it (`uv run dvc params show`).
+# Code keeps identical defaults; params.yaml is what the pipeline actually runs with.
+
+split:
+  test_size: 0.2
+  random_state: 42
+
+train:
+  cv_folds: 5
+  random_state: 42
+
+# Per-model hyperparameter overrides applied on top of the code defaults in
+# pipeline/train.py::candidate_models (LinearRegression has no knobs).
+models:
+  Ridge:
+    alpha: 1.0
+  Lasso:
+    alpha: 1.0
+  RandomForestRegressor:
+    n_estimators: 100
+    min_samples_leaf: 5
+  GradientBoostingRegressor:
+    n_estimators: 150
+    max_depth: 3

@@ -1,14 +1,15 @@
 {
   "best_model": "RandomForestRegressor",
+  "cv_folds": 5,
   "n_train": 43152,
   "n_holdout": 10788,
   "metrics": {
-    "cv_rmse_mean": 0.0937175759892919,
-    "cv_rmse_std": 0.0034844359769780385,
+    "cv_rmse_mean": 0.09371757598929191,
+    "cv_rmse_std": 0.003484435976978036,
     "cv_r2_mean": 0.9914407709451932,
     "holdout_r2": 0.9922195943900565,
-    "holdout_rmse": 0.08953412853008229,
-    "holdout_rmse_dollars": 543.3883252041696
+    "holdout_rmse": 0.0895341285300823,
+    "holdout_rmse_dollars": 543.38832520417
   },
   "candidates": [
     {
@@ -40,12 +41,12 @@
     },
     {
       "name": "RandomForestRegressor",
-      "cv_rmse_mean": 0.0937175759892919,
-      "cv_rmse_std": 0.0034844359769780385,
+      "cv_rmse_mean": 0.09371757598929191,
+      "cv_rmse_std": 0.003484435976978036,
       "cv_r2_mean": 0.9914407709451932,
       "holdout_r2": 0.9922195943900565,
-      "holdout_rmse": 0.08953412853008229,
-      "holdout_rmse_dollars": 543.3883252041696
+      "holdout_rmse": 0.0895341285300823,
+      "holdout_rmse_dollars": 543.38832520417
     },
     {
       "name": "GradientBoostingRegressor",
@@ -58,10 +59,10 @@
     }
   ],
   "mlflow_run_ids": [
-    "89ef4a6fd6584f8d8623c478ba5be0be",
-    "4acad6ae1f6e40d38054a339cc73120e",
-    "a00670fddd3b47119cecca0624a2829a",
-    "24bdd52e25a646b2a6d8a7a3459497c0",
-    "f8d55e09f1f942c98585bc9701c0c0ec"
+    "9b0646d7c6744baa95ba546700bbb157",
+    "403f4aaa25a44c5fad9a7bac07e108fc",
+    "9a47fbece41c4c088fd42d4c1e4a2397",
+    "d2f4c3d520714708b0d6ed408dbcbd0f",
+    "ac89755a7b854c988ac558711adc7077"
   ]
 }

@@ -1,5 +1,45 @@
+# Pipeline: ingest -> transform -> train (plan M5 / ticket 06).
+# Code and params are deps; data/processed + artifacts are outputs;
+# artifacts/metrics.json is a DVC metric (`uv run dvc metrics show`).
+# The MLflow store (mlruns/, mlruns.db) is an experiment log, not a pipeline
+# output — deliberately not declared here.
 stages:
   ingest:
     cmd: uv run python -m diamond_price_prediction.components.data_ingestion
+    deps:
+      - src/diamond_price_prediction/components/data_ingestion.py
     outs:
       - data/raw/diamonds.csv
+
+  transform:
+    cmd: uv run python -m diamond_price_prediction.pipeline.transform
+    deps:
+      - src/diamond_price_prediction
+      - data/raw/diamonds.csv
+    params:
+      - params.yaml:
+          - split
+    outs:
+      - data/processed/x_train.csv
+      - data/processed/x_holdout.csv
+      - data/processed/y_train.csv
+      - data/processed/y_holdout.csv
+      - artifacts/preprocessor.joblib
+
+  train:
+    cmd: uv run python -m diamond_price_prediction.pipeline.train
+    deps:
+      - src/diamond_price_prediction
+      - data/processed
+      - artifacts/preprocessor.joblib
+    params:
+      - params.yaml:
+          - train
+          - models
+    metrics:
+      # cache: false -> metrics.json stays Git-committed (small text, readable
+      # evidence) while DVC still reads it for `dvc metrics show`.
+      - artifacts/metrics.json:
+          cache: false
+    outs:
+      - artifacts/model.joblib

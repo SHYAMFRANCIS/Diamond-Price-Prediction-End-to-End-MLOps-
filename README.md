@@ -20,6 +20,21 @@ The transform stage fits the preprocessor (median imputation + standard scaling
 of numerics, ordinal grade codes passed through) on **training rows only**, and
 training and prediction consume that identical fitted object.
 
+## Reproduce from a fresh clone
+
+```bash
+uv sync                      # deps, pinned Python 3.11
+uv run dvc pull              # restore raw data from the local DVC remote
+uv run dvc repro             # ingest -> transform -> train
+uv run dvc metrics show      # measured metrics from artifacts/metrics.json
+uv run dvc params show       # the params.yaml values the run used
+```
+
+`dvc repro` is incremental: with nothing changed it is a no-op, and touching a
+stage re-runs it plus its dependents only. Tunables live in `params.yaml`
+(split sizes, CV folds, model hyperparameters) and are declared as DVC `params`
+deps, so editing one re-runs exactly the stages that read it.
+
 ## Experiment tracking (MLflow)
 
 Runs are recorded in a local SQLite backend (`mlruns.db`) with artifacts under

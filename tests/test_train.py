@@ -77,3 +77,14 @@ def test_training_is_deterministic_for_fixed_seed() -> None:
 def test_no_mlflow_runs_are_created_without_tracking_config() -> None:
     result = train_model(*sample_splits())
     assert result.run_ids == []
+
+
+def test_model_overrides_from_params_reach_the_candidates() -> None:
+    result = train_model(
+        *sample_splits(),
+        model_overrides={"RandomForestRegressor": {"n_estimators": 5}},
+    )
+
+    forest = next(c for c in result.candidates if c.name == "RandomForestRegressor")
+    assert forest.params["n_estimators"] == 5
+    assert result.cv_folds == 5

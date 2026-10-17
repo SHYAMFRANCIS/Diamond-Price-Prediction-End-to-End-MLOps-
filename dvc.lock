@@ -2,8 +2,93 @@ schema: '2.0'
 stages:
   ingest:
     cmd: uv run python -m diamond_price_prediction.components.data_ingestion
+    deps:
+    - path: src/diamond_price_prediction/components/data_ingestion.py
+      hash: md5
+      md5: 125ac61e8dd0d2c8264f80bfefde2fc8
+      size: 2169
     outs:
     - path: data/raw/diamonds.csv
       hash: md5
       md5: 4d3d1d4bbad5e0806dbaec425cf90196
       size: 2772143
+  transform:
+    cmd: uv run python -m diamond_price_prediction.pipeline.transform
+    deps:
+    - path: data/raw/diamonds.csv
+      hash: md5
+      md5: 4d3d1d4bbad5e0806dbaec425cf90196
+      size: 2772143
+    - path: src/diamond_price_prediction
+      hash: md5
+      md5: 1e2db78ad30c070b78d3e3447a7647b9.dir
+      size: 25309
+      nfiles: 12
+    params:
+      params.yaml:
+        split:
+          test_size: 0.2
+          random_state: 42
+    outs:
+    - path: artifacts/preprocessor.joblib
+      hash: md5
+      md5: fe0280e6ca03ebf46d37472d0729badf
+      size: 2839
+    - path: data/processed/x_holdout.csv
+      hash: md5
+      md5: efe8bd716899b8249d6d448ce50377e5
+      size: 382429
+    - path: data/processed/x_train.csv
+      hash: md5
+      md5: a86582ad5cdb2f00c0c871f0567f0774
+      size: 1529864
+    - path: data/processed/y_holdout.csv
+      hash: md5
+      md5: 5258eb104160924d773fac0cbff339ff
+      size: 193204
+    - path: data/processed/y_train.csv
+      hash: md5
+      md5: 499b4398d3a94dd909599f987da8a71f
+      size: 772695
+  train:
+    cmd: uv run python -m diamond_price_prediction.pipeline.train
+    deps:
+    - path: artifacts/preprocessor.joblib
+      hash: md5
+      md5: fe0280e6ca03ebf46d37472d0729badf
+      size: 2839
+    - path: data/processed
+      hash: md5
+      md5: 408e003151b24928f6949323134517d8.dir
+      size: 2878192
+      nfiles: 4
+    - path: src/diamond_price_prediction
+      hash: md5
+      md5: 1e2db78ad30c070b78d3e3447a7647b9.dir
+      size: 25309
+      nfiles: 12
+    params:
+      params.yaml:
+        models:
+          Ridge:
+            alpha: 1.0
+          Lasso:
+            alpha: 1.0
+          RandomForestRegressor:
+            n_estimators: 100
+            min_samples_leaf: 5
+          GradientBoostingRegressor:
+            n_estimators: 150
+            max_depth: 3
+        train:
+          cv_folds: 5
+          random_state: 42
+    outs:
+    - path: artifacts/metrics.json
+      hash: md5
+      md5: 26860d704a82e248d0f21f9dbb81e5ef
+      size: 2126
+    - path: artifacts/model.joblib
+      hash: md5
+      md5: a729d50bd96756c0a2ec8068a39f1f48
+      size: 62641025

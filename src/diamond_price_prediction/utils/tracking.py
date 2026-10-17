@@ -60,6 +60,7 @@ def log_candidate_runs(
     run_ids: list[str] = []
     for candidate in result.candidates:
         with mlflow.start_run(run_name=candidate.name) as active_run:
+            mlflow.log_param("cv_folds", result.cv_folds)
             mlflow.log_params(candidate.params)
             mlflow.log_metrics(
                 {

@@ -75,10 +75,10 @@ Build a truthful, interview-ready, end-to-end ML project such that:
 - [x] **Done when:** MLflow run comparison visible; best model has logged R², RMSE ← **this is your `[R²: ___]`**
   - **Measured (2026-10-18, `artifacts/metrics.json`, experiment `diamond-price-prediction`):** winner **RandomForestRegressor** — holdout **R² = 0.9922**, RMSE **$543.39** (log RMSE 0.0895), CV RMSE 0.0937 ± 0.0035 over 43,152 train / 10,788 holdout rows; runner-up GradientBoostingRegressor R² = 0.9903; Lasso degenerates to the mean (R² ≈ 0) — good interview talking point. Registered as `diamond-price-model` v1.
 
-### M5 — Pipeline orchestration with DVC (1h)
-- `dvc.yaml` stages: `ingest` → `transform` → `train` (each = `uv run python -m ...` entry)
-- `dvc repro` runs end-to-end; `dvc.lock` committed
-- **Done when:** fresh clone + `dvc pull && dvc repro` regenerates model + metrics
+### M5 — Pipeline orchestration with DVC (1h) — ✅ done (ticket 06)
+- [x] `dvc.yaml` stages: `ingest` → `transform` → `train` (each = `uv run python -m ...` entry); `params:` deps from `params.yaml`, `metrics:` out (`cache: false` keeps metrics.json in Git), `.dvcignore` keeps `__pycache__` out of dir deps
+- [x] `dvc repro` runs end-to-end; `dvc.lock` committed; `dvc push` sends outputs to the `~/.dvc-remote` local remote
+- [x] **Done when:** fresh clone + `dvc pull && dvc repro` regenerates model + metrics — verified 2026-10-18 in `/tmp/opencode/diamond-clone` (clone → `dvc pull data/raw/diamonds.csv` → `dvc repro` ran transform + train, metrics identical to the canonical run: R² 0.99222, RMSE $543.39, `dvc status` clean)
 
 ### M6 — Flask prediction app (1–2h)
 - `prediction_pipeline.py`: load preprocessor + best model, predict from raw feature dict, inverse log-transform

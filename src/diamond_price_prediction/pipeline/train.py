@@ -29,6 +29,7 @@ from diamond_price_prediction.utils.artifacts import (
     load_joblib,
     save_joblib,
 )
+from diamond_price_prediction.utils.params import load_params
 from diamond_price_prediction.utils.tracking import TrackingConfig, log_candidate_runs
 
 logger = logging.getLogger(__name__)
@@ -59,33 +60,47 @@ class TrainResult:
     best_name: str
     metrics: dict[str, float]
     candidates: list[CandidateScore]
+    cv_folds: int = CV_FOLDS
     run_ids: list[str] = field(default_factory=list)
 
 
-def candidate_models(random_state: int = RANDOM_STATE) -> dict[str, Any]:
+def candidate_models(
+    random_state: int = RANDOM_STATE,
+    overrides: dict[str, dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     """The five regressors compared by this stage (plan M4 / ticket 05).
 
     The forest is regularized with min_samples_leaf=5 on purpose: fully-grown
     trees fit training noise and serialize to ~700 MB, which no Docker image or
     Flask worker should carry — pruning leaves costs ~0.0003 R^2 for ~11x
     smaller artifacts (measured, see artifacts/metrics.json).
+
+    `overrides` comes from params.yaml's `models:` section (a DVC `params:`
+    dep), so tuning happens in params — not by editing this code — and
+    random_state is applied uniformly afterwards.
     """
-    return {
+    models: dict[str, Any] = {
         "LinearRegression": LinearRegression(),
         "Ridge": Ridge(alpha=1.0),
-        "Lasso": Lasso(alpha=1.0, random_state=random_state),
+        "Lasso": Lasso(alpha=1.0),
         "RandomForestRegressor": RandomForestRegressor(
             n_estimators=100,
             min_samples_leaf=5,
-            random_state=random_state,
             n_jobs=-1,
         ),
         "GradientBoostingRegressor": GradientBoostingRegressor(
             n_estimators=150,
             max_depth=3,
-            random_state=random_state,
         ),
     }
+    for name, params in (overrides or {}).items():
+        if name not in models:
+            raise ValueError(f"Unknown model in params: {name} (known: {sorted(models)})")
+        models[name].set_params(**params)
+    for model in models.values():
+        if "random_state" in model.get_params():
+            model.set_params(random_state=random_state)
+    return models
 
 
 def _scalar_params(model: Any) -> dict[str, Any]:
@@ -110,6 +125,7 @@ def train_model(
     *,
     cv_folds: int = CV_FOLDS,
     random_state: int = RANDOM_STATE,
+    model_overrides: dict[str, dict[str, Any]] | None = None,
     tracking: TrackingConfig | None = None,
 ) -> TrainResult:
     """Compare five regressors, select by CV RMSE, report holdout metrics.
@@ -124,7 +140,7 @@ def train_model(
     fold_rmse: dict[str, list[float]] = {}
     fitted: dict[str, Any] = {}
 
-    for name, model in candidate_models(random_state).items():
+    for name, model in candidate_models(random_state, model_overrides).items():
         scores = cross_validate(model, x_train, y_train, cv=cv, scoring=scoring)
         rmse = -scores["test_rmse"]
         fold_rmse[name] = [float(value) for value in rmse]
@@ -166,6 +182,7 @@ def train_model(
             "holdout_rmse_dollars": winner.holdout_rmse_dollars,
         },
         candidates=candidates,
+        cv_folds=cv_folds,
     )
     logger.info("Selected %s by CV RMSE", winner.name)
 
@@ -189,17 +206,23 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     x_train, y_train, x_holdout, y_holdout, _ = load_processed_data()
 
+    params = load_params()
+    train_params = params.get("train", {})
     result = train_model(
         x_train,
         y_train,
         x_holdout,
         y_holdout,
+        cv_folds=int(train_params.get("cv_folds", CV_FOLDS)),
+        random_state=int(train_params.get("random_state", RANDOM_STATE)),
+        model_overrides=params.get("models"),
         tracking=TrackingConfig(registered_model_name="diamond-price-model"),
     )
 
     save_joblib(result.model, MODEL_PATH)
     summary = {
         "best_model": result.best_name,
+        "cv_folds": result.cv_folds,
         "n_train": int(len(x_train)),
         "n_holdout": int(len(x_holdout)),
         "metrics": result.metrics,

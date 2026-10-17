@@ -27,6 +27,7 @@ from diamond_price_prediction.utils.artifacts import (
     PROCESSED_DIR,
     save_joblib,
 )
+from diamond_price_prediction.utils.params import load_params
 
 # Grade order, low -> high. Ordinal (not one-hot) because these features are
 # ordered grades: the model should see Fair < Good < ... < Ideal as numbers.
@@ -137,7 +138,13 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s: %(message)s")
     df = pd.read_csv(RAW_CSV_PATH)
     features, target = build_feature_matrix(df)
-    split = split_data(features, target)
+    split_params = load_params().get("split", {})
+    split = split_data(
+        features,
+        target,
+        test_size=float(split_params.get("test_size", TEST_SIZE)),
+        random_state=int(split_params.get("random_state", RANDOM_STATE)),
+    )
     preprocessor = fit_preprocessor(split.x_train)
 
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
