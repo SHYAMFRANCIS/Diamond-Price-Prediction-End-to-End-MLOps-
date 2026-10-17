@@ -15,3 +15,21 @@
 - README/resume metrics come only from measured MLflow runs — no invented R² or row counts.
 - Stack pinned to uv + Python 3.11 (`requires-python = ">=3.11,<3.13"`); upgrading breaks MLflow/sklearn wheels.
 - Port map: Flask 5000, MLflow server 5001.
+
+## Agent skills
+
+### Issue tracker
+
+Local markdown files under `.scratch/<feature-slug>/`; external PRs are not a triage surface. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Default vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`) recorded as `Status:` lines. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` + `docs/adr/` at repo root, created lazily. See `docs/agents/domain.md`.
+
+### Workflow
+
+mattpocock/skills flow: `/to-spec` → `/to-tickets` → `/implement` per ticket (`/tdd` + `/code-review`, uv-only Python). Pre-push gate before any push to main: ruff+pytest → `/codebase-audit-pre-push` → `security-audit` (Cloudflare) → `/code-review`.
