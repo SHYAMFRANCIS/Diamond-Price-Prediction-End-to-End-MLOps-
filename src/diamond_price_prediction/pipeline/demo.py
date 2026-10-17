@@ -28,8 +28,10 @@ def main() -> None:
         apply_preprocessor(preprocessor, split.x_holdout),
         split.y_holdout,
     )
+    print(f"best model: {result.best_name}")
     print(f"holdout R^2: {result.metrics['holdout_r2']:.4f}")
     print(f"holdout RMSE (log units): {result.metrics['holdout_rmse']:.4f}")
+    print(f"holdout RMSE (dollars): ${result.metrics['holdout_rmse_dollars']:,.2f}")
 
     row = sample.iloc[0]
     raw_features = row.drop("price").to_dict()

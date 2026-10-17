@@ -59,20 +59,21 @@ Build a truthful, interview-ready, end-to-end ML project such that:
 - Document decisions in notebook markdown (this is interview ammo)
 - **Done when:** notebook tells the story; target transform decision recorded
 
-### M3 — Data transformation (1–2h)
-- `data_transformation.py`:
+### M3 — Data transformation (1–2h) — ✅ done (ticket 04)
+- [x] `data_transformation.py` (implemented as `pipeline/transform.py`):
   - Ordinal encoding of cut/color/clarity (grade-ordered dicts — explain why ordinal, not one-hot, in comments)
   - Numerical imputation (median) + scaling (StandardScaler)
   - Log-transform of price target (revert at prediction time with `expm1`)
   - Train/test split (80/20, fixed random_state)
-- Persist preprocessor with `joblib` via `utils`
-- **Done when:** transformed DataFrame + saved preprocessor artifact; unit-testable
+- [x] Persist preprocessor with `joblib` via `utils`
+- [x] **Done when:** transformed DataFrame + saved preprocessor artifact; unit-testable
 
-### M4 — Model training + MLflow (2h)
-- `model_trainer.py`: compare **LinearRegression, Ridge, Lasso, RandomForestRegressor, GradientBoostingRegressor**
-- Cross-validated (5-fold) RMSE selection; holdout R²/RMSE reported
-- MLflow: local server (`mlflow server --backend-store-uri sqlite:///mlruns.db --default-artifact-root ./mlruns`), log params/metrics/artifacts per run, `mlflow.sklearn.log_model` for best
-- **Done when:** MLflow run comparison visible; best model has logged R², RMSE ← **this is your `[R²: ___]`**
+### M4 — Model training + MLflow (2h) — ✅ done (ticket 05)
+- [x] `model_trainer.py` (implemented as `pipeline/train.py`): compare **LinearRegression, Ridge, Lasso, RandomForestRegressor, GradientBoostingRegressor**
+- [x] Cross-validated (5-fold) RMSE selection; holdout R²/RMSE reported
+- [x] MLflow: local server (`mlflow server --backend-store-uri sqlite:///mlruns.db --default-artifact-root ./mlruns`), log params/metrics/artifacts per run, `mlflow.sklearn.log_model` for best
+- [x] **Done when:** MLflow run comparison visible; best model has logged R², RMSE ← **this is your `[R²: ___]`**
+  - **Measured (2026-10-18, `artifacts/metrics.json`, experiment `diamond-price-prediction`):** winner **RandomForestRegressor** — holdout **R² = 0.9922**, RMSE **$543.39** (log RMSE 0.0895), CV RMSE 0.0937 ± 0.0035 over 43,152 train / 10,788 holdout rows; runner-up GradientBoostingRegressor R² = 0.9903; Lasso degenerates to the mean (R² ≈ 0) — good interview talking point. Registered as `diamond-price-model` v1.
 
 ### M5 — Pipeline orchestration with DVC (1h)
 - `dvc.yaml` stages: `ingest` → `transform` → `train` (each = `uv run python -m ...` entry)

@@ -1,0 +1,67 @@
+{
+  "best_model": "RandomForestRegressor",
+  "n_train": 43152,
+  "n_holdout": 10788,
+  "metrics": {
+    "cv_rmse_mean": 0.0937175759892919,
+    "cv_rmse_std": 0.0034844359769780385,
+    "cv_r2_mean": 0.9914407709451932,
+    "holdout_r2": 0.9922195943900565,
+    "holdout_rmse": 0.08953412853008229,
+    "holdout_rmse_dollars": 543.3883252041696
+  },
+  "candidates": [
+    {
+      "name": "LinearRegression",
+      "cv_rmse_mean": 0.19218692658973607,
+      "cv_rmse_std": 0.03788056054580643,
+      "cv_r2_mean": 0.9626327379321955,
+      "holdout_r2": 0.9696430064211773,
+      "holdout_rmse": 0.17685480797244313,
+      "holdout_rmse_dollars": 1221.3707410932711
+    },
+    {
+      "name": "Ridge",
+      "cv_rmse_mean": 0.1922573747951498,
+      "cv_rmse_std": 0.03790364477374229,
+      "cv_r2_mean": 0.9626046006903722,
+      "holdout_r2": 0.9696401754594925,
+      "holdout_rmse": 0.17686305413673833,
+      "holdout_rmse_dollars": 1222.7855957605298
+    },
+    {
+      "name": "Lasso",
+      "cv_rmse_mean": 1.013894134952015,
+      "cv_rmse_std": 0.0029735777321224306,
+      "cv_r2_mean": -0.0002509335506098775,
+      "holdout_r2": -0.00011991991474014085,
+      "holdout_rmse": 1.01511099168819,
+      "holdout_rmse_dollars": 4256.947907926889
+    },
+    {
+      "name": "RandomForestRegressor",
+      "cv_rmse_mean": 0.0937175759892919,
+      "cv_rmse_std": 0.0034844359769780385,
+      "cv_r2_mean": 0.9914407709451932,
+      "holdout_r2": 0.9922195943900565,
+      "holdout_rmse": 0.08953412853008229,
+      "holdout_rmse_dollars": 543.3883252041696
+    },
+    {
+      "name": "GradientBoostingRegressor",
+      "cv_rmse_mean": 0.10097791564539323,
+      "cv_rmse_std": 0.001756428307059909,
+      "cv_r2_mean": 0.9900745073943785,
+      "holdout_r2": 0.9902680359298234,
+      "holdout_rmse": 0.10013542377198922,
+      "holdout_rmse_dollars": 566.7327141320548
+    }
+  ],
+  "mlflow_run_ids": [
+    "89ef4a6fd6584f8d8623c478ba5be0be",
+    "4acad6ae1f6e40d38054a339cc73120e",
+    "a00670fddd3b47119cecca0624a2829a",
+    "24bdd52e25a646b2a6d8a7a3459497c0",
+    "f8d55e09f1f942c98585bc9701c0c0ec"
+  ]
+}
