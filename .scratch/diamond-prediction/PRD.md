@@ -41,7 +41,7 @@ A diamond price prediction application built as a reproducible MLOps system: raw
 ## Implementation Decisions
 
 - Clean-room build: the GPL-3.0 reference repository is read-only inspiration; no code copied from it or from tutorials, sources cited in the README references section.
-- Dataset: UCI diamonds (54k rows, 9 features — carat, cut, color, clarity, depth, table, x, y, z). Resume and README say "9 features"; the Kaggle S3e8 option was explicitly dropped for lack of account/token.
+- Dataset: ggplot2 `diamonds` via the seaborn-data mirror (53,940 rows, 9 features — carat, cut, color, clarity, depth, table, x, y, z + price target). UCI dropped: its site serves no raw file endpoint (JS SPA, candidate URLs 404). Resume and README say "9 features"; the Kaggle S3e8 option was explicitly dropped for lack of account/token.
 - Toolchain: uv only for Python operations (no bare python/pip/pytest); pinned Python 3.11 via `requires-python = ">=3.11,<3.13"`; no mypy — ruff plus pytest are the entire quality stack (user decision).
 - Stack: scikit-learn, pandas, numpy, matplotlib, seaborn, flask, mlflow, dvc, pytest, ruff — all uv-managed.
 - Preprocessing: grade-ordered ordinal encoding for cut/color/clarity (justified in code comments), median imputation, StandardScaler, log1p price target reverted with expm1 at prediction.

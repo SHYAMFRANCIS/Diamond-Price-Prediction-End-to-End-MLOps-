@@ -1,0 +1,5 @@
+stages:
+  ingest:
+    cmd: uv run python -m diamond_price_prediction.components.data_ingestion
+    outs:
+      - data/raw/diamonds.csv
