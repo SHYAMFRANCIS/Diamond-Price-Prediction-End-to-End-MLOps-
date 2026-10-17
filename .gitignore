@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+
+# Data & artifacts (DVC-tracked data lives behind .dvc pointers, not here)
+/data/
+/mlruns/
+mlruns.db
+
+# Environment / secrets
+.env
