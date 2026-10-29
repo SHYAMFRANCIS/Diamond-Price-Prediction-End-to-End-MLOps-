@@ -5,8 +5,9 @@ the split written by the transform stage, compares five regressors by 5-fold
 cross-validated RMSE, reports holdout metrics for the winner, logs every run to
 MLflow, and persists the best model + metrics.json for the serving stage.
 
-Cross-validation uses a shuffled KFold because the dataset is price-sorted:
-unshuffled folds would each be a sorted slice rather than an honest sample.
+Cross-validation uses a shuffled KFold because the dataset is block-sorted by
+price (see notebooks/01_eda.ipynb): unshuffled folds would each be a contiguous
+price band rather than an honest sample.
 """
 
 import json

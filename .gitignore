@@ -5,6 +5,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 
+# Jupyter (notebooks are committed executed; checkpoints are noise)
+.ipynb_checkpoints/
+
 # Data & artifacts (DVC-tracked data lives behind .dvc pointers, not here)
 /data/
 /mlruns/

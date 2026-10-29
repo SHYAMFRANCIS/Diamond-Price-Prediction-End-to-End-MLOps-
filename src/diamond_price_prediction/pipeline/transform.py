@@ -87,8 +87,10 @@ def split_data(
 ) -> DataSplit:
     """Shuffled, deterministic 80/20 split.
 
-    Shuffling matters here: the raw CSV is sorted by price, so a positional
-    split would train on cheap diamonds and hold out expensive ones.
+    Shuffling matters here: the raw CSV is block-sorted by price (ascending
+    runs of ~330 rows, then a jump to another price band), so a positional
+    split would train on one set of price bands and hold out others. See
+    notebooks/01_eda.ipynb for the measured structure.
     """
     x_train, x_holdout, y_train, y_holdout = train_test_split(
         features,

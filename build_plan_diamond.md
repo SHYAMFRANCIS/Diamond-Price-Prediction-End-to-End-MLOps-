@@ -54,10 +54,10 @@ Build a truthful, interview-ready, end-to-end ML project such that:
 - `dvc init`, `dvc add data/raw/train.csv`, local remote configured, first `dvc push`
 - **Done when:** raw data tracked by DVC; ingestion logs row count (~27k)
 
-### M2 — EDA notebook (1–2h)
-- `notebooks/01_eda.ipynb`: distributions (price is right-skewed → log-target decision), correlations, category counts (cut/color/clarity), missing/duplicate check, outlier scan (x/y/z dims)
-- Document decisions in notebook markdown (this is interview ammo)
-- **Done when:** notebook tells the story; target transform decision recorded
+### M2 — EDA notebook (1–2h) — ✅ done (ticket 07)
+- [x] `notebooks/01_eda.ipynb`: distributions (price is right-skewed → log-target decision), correlations, category counts (cut/color/clarity), missing/duplicate check, outlier scan (x/y/z dims)
+- [x] Document decisions in notebook markdown (this is interview ammo)
+- [x] **Done when:** notebook tells the story; target transform decision recorded — executed top-to-bottom via `uv run jupyter nbconvert --execute`; measured skew 1.62 → 0.12, `carat`–price corr 0.922, 146 duplicate rows kept (documented caveat)
 
 ### M3 — Data transformation (1–2h) — ✅ done (ticket 04)
 - [x] `data_transformation.py` (implemented as `pipeline/transform.py`):
