@@ -44,8 +44,27 @@ Runs are recorded in a local SQLite backend (`mlruns.db`) with artifacts under
 uv run mlflow server --backend-store-uri sqlite:///mlruns.db --default-artifact-root ./mlruns --port 5001
 ```
 
-Then open <http://127.0.0.1:5001>. (Port map: MLflow owns **5001**, the Flask
-app — once built — takes 5000.)
+Then open <http://127.0.0.1:5001>. (Port map: MLflow owns **5001**, the Flask app
+takes 5000.)
+
+## Prediction app (Flask)
+
+`app.py` serves a form with the nine raw diamond features on port 5000. The
+route validates input against the bounds recorded in `notebooks/01_eda.ipynb`,
+then calls the predict seam with the persisted preprocessor and trained model —
+the route never re-implements preprocessing, and prices are returned in dollars
+via `expm1`.
+
+```bash
+uv run python app.py          # http://127.0.0.1:5000
+curl -s http://127.0.0.1:5000/healthz
+```
+
+Empty or implausible submissions are rejected before they reach the model
+(client-side constraints plus server-side validation with a `400` response).
+Requires the pipeline to have produced `artifacts/model.joblib` and
+`artifacts/preprocessor.joblib` (`dvc repro` or `dvc pull`).
+
 
 ## Development
 

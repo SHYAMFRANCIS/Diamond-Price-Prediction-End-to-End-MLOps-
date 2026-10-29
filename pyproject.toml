@@ -42,3 +42,6 @@ select = ["E4", "E7", "E9", "F", "I", "B", "UP", "C4"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The Flask entry point lives at the repo root (app.py), outside the installed
+# package; make it importable for tests without a sys.path hack.
+pythonpath = ["."]

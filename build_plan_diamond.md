@@ -80,10 +80,10 @@ Build a truthful, interview-ready, end-to-end ML project such that:
 - [x] `dvc repro` runs end-to-end; `dvc.lock` committed; `dvc push` sends outputs to the `~/.dvc-remote` local remote
 - [x] **Done when:** fresh clone + `dvc pull && dvc repro` regenerates model + metrics — verified 2026-10-18 in `/tmp/opencode/diamond-clone` (clone → `dvc pull data/raw/diamonds.csv` → `dvc repro` ran transform + train, metrics identical to the canonical run: R² 0.99222, RMSE $543.39, `dvc status` clean)
 
-### M6 — Flask prediction app (1–2h)
-- `prediction_pipeline.py`: load preprocessor + best model, predict from raw feature dict, inverse log-transform
-- `app.py` + `templates/index.html`: form fields carat, cut, color, clarity, depth, table, x, y, z → predicted price
-- **Done when:** `uv run python app.py` serves working prediction in browser
+### M6 — Flask prediction app (1–2h) — ✅ done (ticket 08)
+- [x] `prediction_pipeline.py` → the existing predict seam (`pipeline/predict.py`) loads the persisted preprocessor, predicts from a raw feature dict, and inverts the log target with `expm1`; the Flask route binds it rather than re-implementing it
+- [x] `app.py` + `templates/index.html`: form fields carat, cut, color, clarity, depth, table, x, y, z → predicted price in dollars; server-side validation (400 + per-field errors) and matching client-side constraints
+- [x] **Done when:** `uv run python app.py` serves a working prediction in the browser — verified via curl: valid POST → `$450.68` for the real $326 diamond; invalid input → 400 without touching the model
 
 ### M7 — Docker (1h)
 - `Dockerfile`: `python:3.11-slim`, copy project, `pip install` (or uv sync) + preprocessor/model artifacts baked in, `EXPOSE 5000`, `CMD ["python","app.py"]`
