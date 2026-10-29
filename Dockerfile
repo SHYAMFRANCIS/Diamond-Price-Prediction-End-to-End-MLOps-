@@ -25,7 +25,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
 WORKDIR /app
 
 # Dependency layer: invalidated only by a lockfile change, not by app edits.
-COPY pyproject.toml uv.lock ./
+# README.md is required because pyproject declares `readme = "README.md"` and
+# the second sync builds/installs the project.
+COPY pyproject.toml uv.lock README.md ./
 RUN uv sync --frozen --no-dev --no-group pipeline --no-install-project --no-cache
 
 # Application layer.

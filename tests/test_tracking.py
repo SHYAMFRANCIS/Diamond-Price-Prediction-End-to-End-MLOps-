@@ -130,4 +130,6 @@ def test_tree_winner_logs_and_reloads(tmp_path) -> None:
 
     loaded = mlflow.sklearn.load_model(f"runs:/{run_ids[0]}/model")
     expected = predict_price(result.model, preprocessor, REALISTIC_DIAMOND)
-    assert predict_price(loaded, preprocessor, REALISTIC_DIAMOND) == pytest.approx(expected, rel=1e-6)
+    assert predict_price(loaded, preprocessor, REALISTIC_DIAMOND) == pytest.approx(
+        expected, rel=1e-6
+    )

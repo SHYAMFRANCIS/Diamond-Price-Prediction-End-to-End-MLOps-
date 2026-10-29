@@ -20,7 +20,6 @@ docs
 **/__pycache__
 **/*.pyc
 AGENTS.md
-README.md
 build_plan_diamond.md
 
 # Keep artifacts/model.joblib + artifacts/preprocessor.joblib: they are the

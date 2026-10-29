@@ -153,7 +153,9 @@ def main() -> None:
     split.x_train.to_csv(PROCESSED_DIR / "x_train.csv", index=False)
     split.x_holdout.to_csv(PROCESSED_DIR / "x_holdout.csv", index=False)
     pd.DataFrame({"log_price": split.y_train}).to_csv(PROCESSED_DIR / "y_train.csv", index=False)
-    pd.DataFrame({"log_price": split.y_holdout}).to_csv(PROCESSED_DIR / "y_holdout.csv", index=False)
+    pd.DataFrame({"log_price": split.y_holdout}).to_csv(
+        PROCESSED_DIR / "y_holdout.csv", index=False
+    )
     save_joblib(preprocessor, PREPROCESSOR_PATH)
 
     logger.info(

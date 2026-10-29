@@ -24,8 +24,8 @@ training and prediction consume that identical fitted object.
 
 ```bash
 uv sync                      # deps, pinned Python 3.11
-uv run dvc pull              # restore raw data from the local DVC remote
-uv run dvc repro             # ingest -> transform -> train
+uv run dvc repro             # ingest downloads the public CSV, then runs the pipeline
+uv run dvc pull              # optional; only works with the author's local DVC remote
 uv run dvc metrics show      # measured metrics from artifacts/metrics.json
 uv run dvc params show       # the params.yaml values the run used
 ```
@@ -72,3 +72,9 @@ Requires the pipeline to have produced `artifacts/model.joblib` and
 uv run ruff check . && uv run pytest   # lint + tests
 uv run python -m diamond_price_prediction.pipeline.demo   # quick end-to-end demo
 ```
+
+## References
+
+- Dataset: [seaborn `diamonds`](https://github.com/mwaskom/seaborn-data) (the CSV this repo ingests; originally from ggplot2).
+- Tool documentation: [uv](https://docs.astral.sh/uv/), [DVC](https://dvc.org/doc), [MLflow](https://mlflow.org/docs/latest/), [Flask](https://flask.palletsprojects.com/), [scikit-learn](https://scikit-learn.org/stable/user_guide.html).
+- Inspiration only: [KalyanM45/Diamond-Price-Prediction](https://github.com/KalyanM45/Diamond-Price-Prediction) (GPL-3.0). No code was copied; this is an independent implementation.

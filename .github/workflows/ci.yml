@@ -1,8 +1,9 @@
 name: CI
 
 on:
+  # Every branch push and every PR: the spec asks for CI on push and PR, not
+  # only on main. CD still gates publication on a successful main run.
   push:
-    branches: [main]
   pull_request:
 
 permissions:
