@@ -669,48 +669,53 @@ wheels = [
 name = "diamond-price-prediction"
 version = "0.1.0"
 source = { editable = "." }
+default-groups = ["dev", "pipeline"]
 dependencies = [
-    { name = "dvc" },
     { name = "flask" },
     { name = "joblib" },
-    { name = "matplotlib" },
-    { name = "mlflow" },
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.4", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pandas" },
     { name = "pyyaml" },
     { name = "scikit-learn" },
-    { name = "seaborn" },
 ]
 
 [package.dev-dependencies]
 dev = [
     { name = "ipykernel" },
+    { name = "matplotlib" },
     { name = "nbconvert" },
     { name = "pytest" },
     { name = "ruff" },
+    { name = "seaborn" },
+]
+pipeline = [
+    { name = "dvc" },
+    { name = "mlflow" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "dvc", specifier = ">=3.67.1" },
     { name = "flask", specifier = ">=3.1.3" },
     { name = "joblib", specifier = ">=1.6.0" },
-    { name = "matplotlib", specifier = ">=3.11.2" },
-    { name = "mlflow", specifier = ">=3.17.1" },
     { name = "numpy", specifier = ">=2.4.6" },
     { name = "pandas", specifier = ">=3.0.6" },
     { name = "pyyaml", specifier = ">=6.0.3" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
-    { name = "seaborn", specifier = ">=0.13.2" },
 ]
 
 [package.metadata.requires-dev]
 dev = [
     { name = "ipykernel", specifier = ">=7.4.0" },
+    { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "nbconvert", specifier = ">=7.17.2" },
     { name = "pytest", specifier = ">=9.1.1" },
     { name = "ruff", specifier = ">=0.17.1" },
+    { name = "seaborn", specifier = ">=0.13.2" },
+]
+pipeline = [
+    { name = "dvc", specifier = ">=3.67.1" },
+    { name = "mlflow", specifier = ">=3.17.1" },
 ]
 
 [[package]]

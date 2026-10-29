@@ -1,0 +1,28 @@
+# Keep the build context to what serving needs: lockfile, source, template,
+# and the two artifacts. Everything below stays out of the image.
+.git
+.github
+.gitignore
+.dvc
+.dvcignore
+.dockerignore
+.venv
+.env
+data
+mlruns
+mlruns.db
+notebooks
+tests
+.scratch
+docs
+.pytest_cache
+.ruff_cache
+**/__pycache__
+**/*.pyc
+AGENTS.md
+README.md
+build_plan_diamond.md
+
+# Keep artifacts/model.joblib + artifacts/preprocessor.joblib: they are the
+# model the image serves. Metrics/logs are not needed.
+artifacts/metrics.json

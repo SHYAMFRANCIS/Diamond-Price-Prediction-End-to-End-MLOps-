@@ -85,10 +85,10 @@ Build a truthful, interview-ready, end-to-end ML project such that:
 - [x] `app.py` + `templates/index.html`: form fields carat, cut, color, clarity, depth, table, x, y, z → predicted price in dollars; server-side validation (400 + per-field errors) and matching client-side constraints
 - [x] **Done when:** `uv run python app.py` serves a working prediction in the browser — verified via curl: valid POST → `$450.68` for the real $326 diamond; invalid input → 400 without touching the model
 
-### M7 — Docker (1h)
-- `Dockerfile`: `python:3.11-slim`, copy project, `pip install` (or uv sync) + preprocessor/model artifacts baked in, `EXPOSE 5000`, `CMD ["python","app.py"]`
-- `.dockerignore`; build + local run verified
-- **Done when:** `docker build -t diamond-app . && docker run -p 5000:5000 diamond-app` predicts
+### M7 — Docker (1h) — ⏳ files done, build pending (ticket 09)
+- [x] `Dockerfile`: `python:3.11-slim`, pinned uv install (`--frozen --no-dev --no-group pipeline`), preprocessor/model artifacts baked in, `EXPOSE 5000`, non-root user, `CMD [".venv/bin/python","app.py"]`
+- [x] `.dockerignore` keeps data/, mlruns/, .venv/, .git, notebooks/, tests/ out of the image; serving install measured at 252 MB (vs 871 MB full venv)
+- [ ] **Done when:** `docker build -t diamond-app . && docker run -p 5000:5000 diamond-app` predicts — blocked on the user joining the `docker` group (socket is root:docker); exact commands recorded in ticket 09
 
 ### M8 — Tests + CI/CD (1–2h)
 - `tests/`: transformation unit tests (ordinal mapping, shape checks), training smoke test on a 200-row sample, prediction-pipeline test
