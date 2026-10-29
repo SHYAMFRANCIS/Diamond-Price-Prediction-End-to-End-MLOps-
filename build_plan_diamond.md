@@ -90,11 +90,11 @@ Build a truthful, interview-ready, end-to-end ML project such that:
 - [x] `.dockerignore` keeps data/, mlruns/, .venv/, .git, notebooks/, tests/ out of the image; serving install measured at 252 MB (vs 871 MB full venv)
 - [ ] **Done when:** `docker build -t diamond-app . && docker run -p 5000:5000 diamond-app` predicts — blocked on the user joining the `docker` group (socket is root:docker); exact commands recorded in ticket 09
 
-### M8 — Tests + CI/CD (1–2h)
-- `tests/`: transformation unit tests (ordinal mapping, shape checks), training smoke test on a 200-row sample, prediction-pipeline test
-- `.github/workflows/ci.yml`: ruff check + pytest + `docker build` on push/PR
-- `.github/workflows/cd.yml`: on main — build & push to Docker Hub (`secrets.DOCKERHUB_USERNAME/TOKEN`)
-- **Done when:** green CI badge; image visible on Docker Hub
+### M8 — Tests + CI/CD (1–2h) — ⏳ files done, unrun on GitHub (ticket 10)
+- [x] `tests/`: transformation unit tests (ordinal mapping, shape checks), training smoke test on a small sample, prediction-pipeline test; tests now read a committed 600-row fixture, so they are hermetic (no DVC data, no network)
+- [x] `.github/workflows/ci.yml`: ruff check + pytest + artifact regeneration + `docker build` + container smoke test on push/PR
+- [x] `.github/workflows/cd.yml`: after CI success on main — build & push to Docker Hub (`secrets.DOCKERHUB_USERNAME/TOKEN`), `latest` + `sha-*` tags
+- [ ] **Done when:** green CI badge; image visible on Docker Hub — requires the first push (after the ticket-11 gate) and Docker Hub secrets; workflows are actionlint-clean but have never executed on GitHub
 
 ### M9 — README + public release (1h)
 - README: project intro, mermaid architecture diagram, dataset link, metrics table (your numbers), MLflow screenshot, dashboard/form screenshot, how-to-run (uv, dvc, docker), tech list

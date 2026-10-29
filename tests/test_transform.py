@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -12,9 +14,12 @@ from diamond_price_prediction.pipeline.transform import (
 )
 from diamond_price_prediction.utils.artifacts import load_joblib, save_joblib
 
+FIXTURE_CSV = Path(__file__).parent / "fixtures" / "diamonds_sample.csv"
+
 
 def sample_frame() -> pd.DataFrame:
-    return pd.read_csv("data/raw/diamonds.csv").head(200)
+    """Committed 600-row sample: tests never read DVC data or the network."""
+    return pd.read_csv(FIXTURE_CSV).head(200)
 
 
 def test_grade_mappings_follow_natural_order() -> None:
@@ -51,8 +56,9 @@ def test_missing_column_raises() -> None:
 
 
 def test_split_is_deterministic_80_20_and_shuffled() -> None:
-    # The raw CSV is sorted by price, so an unshuffled split would put the
-    # cheapest rows in train and the priciest in the holdout.
+    # The raw file is block-sorted by price (see the EDA notebook), so a
+    # positional split would be biased; the holdout must not be the row-order
+    # tail of the frame.
     features, target = build_feature_matrix(sample_frame())
     first = split_data(features, target)
     second = split_data(features, target)

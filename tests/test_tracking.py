@@ -1,5 +1,7 @@
 """MLflow tracking tests: runs recorded, winner reloadable, all offline."""
 
+from pathlib import Path
+
 import mlflow
 import pandas as pd
 import pytest
@@ -13,6 +15,8 @@ from diamond_price_prediction.pipeline.transform import (
     split_data,
 )
 from diamond_price_prediction.utils.tracking import TrackingConfig, log_candidate_runs
+
+FIXTURE_CSV = Path(__file__).parent / "fixtures" / "diamonds_sample.csv"
 
 REALISTIC_DIAMOND = {
     "carat": 0.23,
@@ -30,7 +34,7 @@ REALISTIC_DIAMOND = {
 @pytest.fixture()
 def tracked_result(tmp_path):
     """Train on a 200-row sample against a throwaway local MLflow backend."""
-    frame = pd.read_csv("data/raw/diamonds.csv").sample(n=200, random_state=42)
+    frame = pd.read_csv(FIXTURE_CSV).sample(n=200, random_state=42)
     features, target = build_feature_matrix(frame)
     split = split_data(features, target)
     preprocessor = fit_preprocessor(split.x_train)
@@ -91,7 +95,7 @@ def test_tree_winner_logs_and_reloads(tmp_path) -> None:
 
     from diamond_price_prediction.pipeline.train import CandidateScore, TrainResult
 
-    frame = pd.read_csv("data/raw/diamonds.csv").sample(n=200, random_state=42)
+    frame = pd.read_csv(FIXTURE_CSV).sample(n=200, random_state=42)
     features, target = build_feature_matrix(frame)
     split = split_data(features, target)
     preprocessor = fit_preprocessor(split.x_train)

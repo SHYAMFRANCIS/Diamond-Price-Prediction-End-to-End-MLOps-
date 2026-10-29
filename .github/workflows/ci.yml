@@ -1,0 +1,69 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Lint and tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.12.23"
+          enable-cache: true
+      - name: Install dependencies (pipeline + dev groups)
+        run: uv sync --frozen
+      - name: Lint
+        run: uv run ruff check .
+      - name: "Tests (hermetic: committed fixture, no DVC data, no network)"
+        run: uv run pytest
+
+  image:
+    name: Build and smoke-test image
+    runs-on: ubuntu-latest
+    needs: quality
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v7.0.1
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          version: "0.12.23"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --frozen
+      # The DVC remote is a local path, so a runner cannot `dvc pull`; the
+      # pipeline regenerates artifacts from the public dataset instead. This
+      # is also the reproducibility check: ingest -> transform -> train.
+      - name: Regenerate artifacts
+        run: uv run dvc repro
+      - name: Build image
+        run: docker build -t diamond-app:ci .
+      - name: Smoke-test the container
+        run: |
+          set -euo pipefail
+          docker run -d --name diamond-app -p 5000:5000 diamond-app:ci
+          for _ in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:5000/healthz >/dev/null; then break; fi
+            sleep 2
+          done
+          curl -sf http://127.0.0.1:5000/healthz
+          status=$(curl -s -o /tmp/prediction.html -w '%{http_code}' -X POST http://127.0.0.1:5000/ \
+            --data 'carat=0.23&cut=Ideal&color=E&clarity=SI2&depth=61.5&table=55&x=3.95&y=3.98&z=2.43')
+          test "$status" = "200"
+          grep -q 'class="price">\$' /tmp/prediction.html
+          grep -o 'class="price">[^<]*' /tmp/prediction.html
+      - name: Show container logs on failure
+        if: failure()
+        run: docker logs diamond-app

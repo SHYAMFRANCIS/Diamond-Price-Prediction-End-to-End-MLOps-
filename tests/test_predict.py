@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import pandas as pd
 
 from diamond_price_prediction.pipeline.predict import predict_price
@@ -8,6 +10,8 @@ from diamond_price_prediction.pipeline.transform import (
     fit_preprocessor,
     split_data,
 )
+
+FIXTURE_CSV = Path(__file__).parent / "fixtures" / "diamonds_sample.csv"
 
 REALISTIC_DIAMOND = {
     "carat": 0.23,
@@ -23,7 +27,7 @@ REALISTIC_DIAMOND = {
 
 
 def trained_model_and_preprocessor() -> tuple[object, object]:
-    frame = pd.read_csv("data/raw/diamonds.csv").sample(n=500, random_state=42)
+    frame = pd.read_csv(FIXTURE_CSV).sample(n=500, random_state=42)
     features, target = build_feature_matrix(frame)
     split = split_data(features, target)
     preprocessor = fit_preprocessor(split.x_train)

@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -9,6 +11,8 @@ from diamond_price_prediction.pipeline.transform import (
     fit_preprocessor,
     split_data,
 )
+
+FIXTURE_CSV = Path(__file__).parent / "fixtures" / "diamonds_sample.csv"
 
 CANDIDATE_NAMES = [
     "LinearRegression",
@@ -22,7 +26,7 @@ CANDIDATE_NAMES = [
 def sample_splits() -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     # The CSV is price-sorted; sample() + the shuffled split keep the holdout
     # in-distribution so R^2 stays meaningful.
-    frame = pd.read_csv("data/raw/diamonds.csv").sample(n=400, random_state=42)
+    frame = pd.read_csv(FIXTURE_CSV).sample(n=400, random_state=42)
     features, target = build_feature_matrix(frame)
     split = split_data(features, target)
     preprocessor = fit_preprocessor(split.x_train)
