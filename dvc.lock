@@ -5,8 +5,8 @@ stages:
     deps:
     - path: src/diamond_price_prediction/components/data_ingestion.py
       hash: md5
-      md5: 125ac61e8dd0d2c8264f80bfefde2fc8
-      size: 2169
+      md5: 1b231eb50b98bf5917eb85e1356da909
+      size: 2792
     outs:
     - path: data/raw/diamonds.csv
       hash: md5
@@ -21,8 +21,8 @@ stages:
       size: 2772143
     - path: src/diamond_price_prediction
       hash: md5
-      md5: d9a59adb2b2d9b63f843a0375831c09d.dir
-      size: 25490
+      md5: f04ba50e95bd6369bdc06b76d00a6579.dir
+      size: 26109
       nfiles: 12
     params:
       params.yaml:
@@ -64,8 +64,8 @@ stages:
       nfiles: 4
     - path: src/diamond_price_prediction
       hash: md5
-      md5: d9a59adb2b2d9b63f843a0375831c09d.dir
-      size: 25490
+      md5: f04ba50e95bd6369bdc06b76d00a6579.dir
+      size: 26109
       nfiles: 12
     params:
       params.yaml:
@@ -86,8 +86,8 @@ stages:
     outs:
     - path: artifacts/metrics.json
       hash: md5
-      md5: 67c3f7e0aa38084c22ec094554d15ac8
-      size: 2130
+      md5: 35e60a3263e1f7fade66023edab5d9d6
+      size: 2132
     - path: artifacts/model.joblib
       hash: md5
       md5: a729d50bd96756c0a2ec8068a39f1f48

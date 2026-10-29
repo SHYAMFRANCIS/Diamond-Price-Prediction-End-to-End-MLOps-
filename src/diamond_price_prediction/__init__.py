@@ -1,9 +1,9 @@
 """Diamond price prediction: end-to-end MLOps project.
 
 Layout:
-- components: pipeline stages (ingestion, transformation, trainer)
-- pipeline: cross-stage orchestration and prediction entry points
-- utils: shared helpers (artifact persistence, logging)
+- components: standalone stages (data ingestion)
+- pipeline: transform, train, predict, and the demo entry point
+- utils: shared helpers (artifact persistence, params, MLflow tracking)
 """
 
 __version__ = "0.1.0"

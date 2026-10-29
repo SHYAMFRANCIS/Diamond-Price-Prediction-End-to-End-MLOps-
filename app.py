@@ -98,6 +98,8 @@ def validate_form(form: Mapping[str, str]) -> tuple[dict[str, Any], dict[str, st
 def create_app(predictor: Predictor | None = None) -> Flask:
     """Build the app. Tests inject a stub predictor; production uses artifacts."""
     app = Flask(__name__)
+    # Nine small fields: reject oversized bodies before form parsing does work.
+    app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
     predict = predictor or _artifact_predictor
 
     @app.route("/", methods=["GET", "POST"])

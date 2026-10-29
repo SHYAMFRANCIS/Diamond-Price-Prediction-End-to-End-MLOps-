@@ -8,7 +8,8 @@ so the mirror is the verifiable source; README cites it accordingly.
 
 import logging
 from pathlib import Path
-from urllib.request import urlretrieve
+from shutil import copyfileobj
+from urllib.request import urlopen
 
 import pandas as pd
 
@@ -18,6 +19,9 @@ DIAMONDS_CSV_URL = (
 RAW_DATA_DIR = Path("data/raw")
 RAW_CSV_PATH = RAW_DATA_DIR / "diamonds.csv"
 
+# Bound the download so a stalled mirror cannot hang a pipeline run or CI job.
+DOWNLOAD_TIMEOUT_SECONDS = 60
+
 # 9 features + the price target; no index column in the mirror.
 EXPECTED_COLUMNS = ["carat", "cut", "color", "clarity", "depth", "table", "price", "x", "y", "z"]
 EXPECTED_ROWS = 53_940
@@ -25,14 +29,29 @@ EXPECTED_ROWS = 53_940
 logger = logging.getLogger(__name__)
 
 
-def fetch_raw_dataset(url: str = DIAMONDS_CSV_URL, dest: Path = RAW_CSV_PATH) -> Path:
-    """Download the dataset to dest. Idempotent: skips if dest already exists."""
+def fetch_raw_dataset(
+    url: str = DIAMONDS_CSV_URL,
+    dest: Path = RAW_CSV_PATH,
+    timeout: int = DOWNLOAD_TIMEOUT_SECONDS,
+) -> Path:
+    """Download the dataset to dest. Idempotent: skips if dest already exists.
+
+    The body is streamed to a `.part` file and renamed only on success, so an
+    interrupted download can never leave a truncated CSV that later stages
+    would happily read.
+    """
     if dest.exists():
         logger.info("Raw dataset already present at %s — skipping download", dest)
         return dest
     dest.parent.mkdir(parents=True, exist_ok=True)
+    partial = dest.with_suffix(dest.suffix + ".part")
     logger.info("Downloading %s -> %s", url, dest)
-    urlretrieve(url, dest)
+    try:
+        with urlopen(url, timeout=timeout) as response, partial.open("wb") as handle:
+            copyfileobj(response, handle)
+        partial.replace(dest)
+    finally:
+        partial.unlink(missing_ok=True)
     return dest
 
 
